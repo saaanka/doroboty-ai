@@ -1,6 +1,8 @@
 import { z } from "zod";
 import marketplace from "./data/marketplace.json" with { type: "json" };
 import people from "./data/people.json" with { type: "json" };
+import scopeSeed from "./data/scope-seed.json" with { type: "json" };
+import { scopeOrder, scopeQuestions, type ScopeQuestionId } from "./scope";
 import type { JobWithCompany } from "@/features/jobs/types";
 
 const id = z
@@ -72,6 +74,8 @@ const personSchema = profileSchema.extend({
   cv: text,
   exampleScore: z.number().int().min(0).max(100),
   exampleSummary: text,
+  /** Synthetic seed candidates that only exist to populate employer lists. */
+  pickerHidden: z.boolean().optional(),
 });
 export const stages = [
   "submitted",
@@ -104,6 +108,41 @@ export const nextStages: Record<Stage, Stage[]> = {
   withdrawn: [],
   hired: [],
 };
+const scopeSummarySchema = z.object({
+  project: text,
+  own: text,
+  effect: text,
+  lesson: text,
+});
+const scopeQuestionIds = ["project", "own", "ownFollowUp", "effect", "lesson"] as const;
+/** Candidate's optional AI conversation ("Mój zakres"), stored beside the immutable answer. */
+export const scopeSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("declined"), decidedAt: z.iso.datetime() }),
+  z.object({
+    status: z.literal("approved"),
+    decidedAt: z.iso.datetime(),
+    answers: z
+      .array(z.object({ id: z.enum(scopeQuestionIds), question: text, answer: text }))
+      .max(10),
+    summary: scopeSummarySchema.refine((s) => s.own.trim().length > 0, {
+      message: "Summary needs the candidate's own part",
+    }),
+  }),
+]);
+export type Scope = z.infer<typeof scopeSchema>;
+type ScopeSummaryValue = z.infer<typeof scopeSummarySchema>;
+type SeedCandidate = {
+  id: string;
+  name: string;
+  headline: string;
+  location: string;
+  cv: string;
+  score: number;
+  summary: string;
+  submittedAt: string;
+  answer: string;
+  scope?: { decidedAt: string; decision?: "declined"; summary?: ScopeSummaryValue };
+};
 const applicationSchema = z.object({
   id,
   candidateId: id,
@@ -122,6 +161,7 @@ const applicationSchema = z.object({
     .array(z.object({ stage: z.enum(stages), at: z.iso.datetime(), note: text }))
     .min(1)
     .max(30),
+  scope: scopeSchema.optional(),
 });
 const draftSchema = z.object({
   candidateId: id,
@@ -212,6 +252,13 @@ export type Action =
     }
   | { type: "stage"; applicationId: string; stage: Stage; note: string }
   | { type: "withdraw"; applicationId: string }
+  | { type: "scope_decline"; applicationId: string }
+  | {
+      type: "scope_approve";
+      applicationId: string;
+      answers: { id: ScopeQuestionId; question: string; answer: string }[];
+      summary: z.infer<typeof scopeSummarySchema>;
+    }
   | { type: "publish"; job: z.infer<typeof jobSchema> }
   | { type: "company"; name: string; description: string };
 
@@ -220,7 +267,21 @@ export function initialState(): State {
     version: 1,
     activePersonId: null,
     ...marketplace,
-    people,
+    people: [
+      ...people,
+      ...scopeSeed.candidates.map((c) => ({
+        id: c.id,
+        role: "candidate",
+        name: c.name,
+        headline: c.headline,
+        bio: "",
+        location: c.location,
+        cv: c.cv,
+        exampleScore: c.score,
+        exampleSummary: c.summary,
+        pickerHidden: true,
+      })),
+    ],
     applications: [],
     saved: [],
     drafts: [],
@@ -244,6 +305,42 @@ export function initialState(): State {
     stage: "submitted",
     events: [{ stage: "submitted", at: "2026-11-02T09:00:00.000Z", note: "" }],
   });
+  // Appended after the example so existing references to the first application stay valid.
+  const seedJob = state.jobs.find((x) => x.id === scopeSeed.jobId)!;
+  for (const c of scopeSeed.candidates as SeedCandidate[]) {
+    const summary = c.scope?.summary;
+    const seededScope: Scope | undefined = !c.scope
+      ? undefined
+      : summary
+        ? {
+            status: "approved",
+            decidedAt: c.scope.decidedAt,
+            summary,
+            answers: scopeOrder.map((qid) => ({
+              id: qid,
+              question: scopeQuestions[qid].question,
+              answer: summary[qid as keyof ScopeSummaryValue],
+            })),
+          }
+        : { status: "declined", decidedAt: c.scope.decidedAt };
+    state.applications.push({
+      id: `application-${c.id}`,
+      candidateId: c.id,
+      jobId: seedJob.id,
+      companyId: seedJob.companyId,
+      jobTitle: seedJob.title,
+      candidateName: c.name,
+      cv: c.cv,
+      answer: c.answer,
+      sourceNotes: "",
+      generatedAnswer: "",
+      score: c.score,
+      summary: c.summary,
+      stage: "submitted",
+      events: [{ stage: "submitted", at: c.submittedAt, note: "" }],
+      ...(seededScope ? { scope: seededScope } : {}),
+    });
+  }
   return stateSchema.parse(state);
 }
 export function publishedJobs(state: State): JobWithCompany[] {
@@ -335,6 +432,23 @@ export function transition(
     }
     application.stage = stage;
     application.events.push({ stage, at: now, note: action.type === "stage" ? action.note : "" });
+  } else if (action.type === "scope_decline" || action.type === "scope_approve") {
+    const p = candidate();
+    const application = s.applications.find((x) => x.id === action.applicationId);
+    if (!application || application.candidateId !== p.id) return fail("Nie znaleziono aplikacji.");
+    if (["hired", "rejected", "withdrawn"].includes(application.stage))
+      fail("Proces tej aplikacji jest zakończony.");
+    if (application.scope?.status === "approved")
+      fail("Podsumowanie „Mój zakres” zostało już wysłane.");
+    application.scope =
+      action.type === "scope_decline"
+        ? { status: "declined", decidedAt: now }
+        : scopeSchema.parse({
+            status: "approved",
+            decidedAt: now,
+            answers: action.answers,
+            summary: action.summary,
+          });
   } else if (action.type === "publish") {
     const p = employer();
     const job = jobSchema.parse(action.job);

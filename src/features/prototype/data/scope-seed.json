@@ -1,0 +1,148 @@
+{
+  "jobId": "20000000-0000-4000-8000-000000000004",
+  "candidates": [
+    {
+      "id": "seed-joanna-mazur",
+      "name": "Joanna Mazur",
+      "headline": "Specjalistka ds. operacji · automatyzacja obsługi",
+      "location": "Warszawa",
+      "cv": "Joanna Mazur — specjalistka ds. operacji\n2023–2026: obsługa zgłoszeń klientów B2B, wdrożenie asystenta AI w zespole 12 osób.\nUmiejętności: mapowanie procesów, praca z zespołem obsługi, mierzenie czasu obsługi.",
+      "score": 74,
+      "summary": "Doświadczenie w obsłudze zgłoszeń i wdrażaniu automatyzacji w zespole operacyjnym.",
+      "submittedAt": "2026-11-29T10:15:00.000Z",
+      "answer": "Łączę praktyczną znajomość rozwiązań AI z pracą zespołową i orientacją na wynik w obszarze obsługi zgłoszeń. Chętnie przedstawię konkretny przykład oraz sposób pracy zespołu.",
+      "scope": {
+        "decidedAt": "2026-11-29T10:31:00.000Z",
+        "summary": {
+          "project": "Asystent AI podpowiadający odpowiedzi w obsłudze zgłoszeń klientów B2B.",
+          "own": "Wprowadziłam zmianę w pracy zespołu: przepisałam krok kwalifikacji zgłoszeń i przygotowałam instrukcję. Model wybierał inżynier.",
+          "effect": "Zespół 12 osób korzysta z niej od marca. Co tydzień sprawdzałam, jak ludzie z niej korzystają; mediana czasu obsługi spadła o 18%.",
+          "lesson": "Za późno zaangażowaliśmy osoby z nocnej zmiany."
+        }
+      }
+    },
+    {
+      "id": "seed-piotr-lewandowski",
+      "name": "Piotr Lewandowski",
+      "headline": "Analityk procesów · AI w operacjach",
+      "location": "Łódź",
+      "cv": "Piotr Lewandowski — analityk procesów\n2022–2026: analizy procesów obsługi klienta, warsztaty z użytkownikami, rekomendacje automatyzacji.\nUmiejętności: BPMN, analiza danych, prezentacje dla zarządu.",
+      "score": 88,
+      "summary": "Silne dopasowanie słów kluczowych do ogłoszenia, doświadczenie w analizie procesów.",
+      "submittedAt": "2026-11-27T08:40:00.000Z",
+      "answer": "Moje doświadczenie w projektach AI odpowiada zadaniom opisanym w ogłoszeniu. Uczestniczyłem w przygotowaniu i doskonaleniu rozwiązania, uwzględniając potrzeby użytkowników oraz ograniczenia danych.",
+      "scope": {
+        "decidedAt": "2026-11-27T09:02:00.000Z",
+        "summary": {
+          "project": "Analiza możliwości automatyzacji obsługi reklamacji w firmie logistycznej.",
+          "own": "Przygotowałem opis możliwych zastosowań i prezentację dla zespołu. Wdrożenie prowadziła inna osoba.",
+          "effect": "Nie wiem, czy zespół z tego dziś korzysta, odszedłem przed wdrożeniem.",
+          "lesson": "Następnym razem zostałbym do pierwszych tygodni użycia."
+        }
+      }
+    },
+    {
+      "id": "seed-ewa-dabrowska",
+      "name": "Ewa Dąbrowska",
+      "headline": "Junior AI Specialist",
+      "location": "Gdańsk",
+      "cv": "Ewa Dąbrowska — Junior AI Specialist\n2025–2026: kurs automatyzacji z AI, projekty demonstracyjne na danych publicznych.\nUmiejętności: prompty, no-code, prezentacja wyników.",
+      "score": 91,
+      "summary": "Bardzo wysokie dopasowanie tekstu aplikacji do ogłoszenia.",
+      "submittedAt": "2026-11-30T14:05:00.000Z",
+      "answer": "Łączę praktyczną znajomość rozwiązań AI z pracą zespołową i orientacją na wynik. Interesuje mnie możliwość dalszego rozwoju i pracy przy wdrożeniu odpowiadającym rzeczywistym potrzebom organizacji.",
+      "scope": {
+        "decidedAt": "2026-11-30T14:20:00.000Z",
+        "summary": {
+          "project": "Automatyczne kategoryzowanie zgłoszeń w zespole wsparcia, projekt kursowy.",
+          "own": "Zrobiłam demonstrację rozwiązania na własnych danych i pokazałam ją zespołowi.",
+          "effect": "Nie zostało włączone do pracy zespołu.",
+          "lesson": "Zabrakło mi rozmowy z osobami, które miały z tego korzystać."
+        }
+      }
+    },
+    {
+      "id": "seed-michal-wojcik",
+      "name": "Michał Wójcik",
+      "headline": "Koordynator projektów IT",
+      "location": "Wrocław",
+      "cv": "Michał Wójcik — koordynator projektów IT\n2021–2026: koordynacja projektów wdrożeniowych, kontakt z dostawcami, raportowanie.\nUmiejętności: harmonogramy, komunikacja, Jira.",
+      "score": 81,
+      "summary": "Doświadczenie projektowe, wysoka zgodność słów kluczowych.",
+      "submittedAt": "2026-11-25T11:00:00.000Z",
+      "answer": "W dotychczasowych projektach rozwijałem umiejętności potrzebne do wdrożeń AI. Potrafię współpracować z osobami technicznymi i biznesowymi, porządkować zadania i omawiać kolejne kroki.",
+      "scope": { "decision": "declined", "decidedAt": "2026-11-25T11:02:00.000Z" }
+    },
+    {
+      "id": "seed-katarzyna-kaminska",
+      "name": "Katarzyna Kamińska",
+      "headline": "Specjalistka wdrożeń AI",
+      "location": "Poznań",
+      "cv": "Katarzyna Kamińska — specjalistka wdrożeń\n2022–2026: wdrożenia narzędzi AI w zespołach back office, szkolenia, pomiar adopcji.\nUmiejętności: zarządzanie zmianą, analityka użycia, dokumentacja.",
+      "score": 69,
+      "summary": "Średnie dopasowanie słów kluczowych, doświadczenie wdrożeniowe.",
+      "submittedAt": "2026-11-22T09:30:00.000Z",
+      "answer": "Pracowałam przy wdrożeniu narzędzia AI w back office. Opowiem o tym chętnie na rozmowie.",
+      "scope": {
+        "decidedAt": "2026-11-22T09:58:00.000Z",
+        "summary": {
+          "project": "Asystent do opisywania faktur w dziale back office.",
+          "own": "Odpowiadałam za przejście od prototypu do codziennej pracy: szkolenia, instrukcje i zbieranie uwag.",
+          "effect": "40 osób używa narzędzia codziennie. Zbieraliśmy dane o adopcji co dwa tygodnie i poprawialiśmy instrukcje.",
+          "lesson": "Pierwsza wersja instrukcji była za długa."
+        }
+      }
+    },
+    {
+      "id": "seed-tomasz-kaczmarek",
+      "name": "Tomasz Kaczmarek",
+      "headline": "Process Owner · obsługa klienta",
+      "location": "Kraków",
+      "cv": "Tomasz Kaczmarek — Process Owner\n2020–2026: właściciel procesu obsługi zgłoszeń, zmiany procesu z wykorzystaniem AI.\nUmiejętności: Lean, pomiar procesu, współpraca z IT.",
+      "score": 63,
+      "summary": "Niższe dopasowanie słów kluczowych.",
+      "submittedAt": "2026-11-28T16:20:00.000Z",
+      "answer": "Zmieniłem jeden krok obsługi zgłoszeń razem z właścicielem operacji: wstępną kwalifikację robi teraz asystent AI. Sprawdziliśmy czas pracy przed zmianą i po niej, spadł o 20%."
+    },
+    {
+      "id": "seed-agnieszka-zajac",
+      "name": "Agnieszka Zając",
+      "headline": "Trenerka AI dla zespołów",
+      "location": "Warszawa",
+      "cv": "Agnieszka Zając — trenerka\n2023–2026: warsztaty z prompt engineeringu dla działów operacji i HR.\nUmiejętności: prowadzenie warsztatów, przykłady promptów, materiały szkoleniowe.",
+      "score": 86,
+      "summary": "Wysokie dopasowanie słów kluczowych, doświadczenie szkoleniowe.",
+      "submittedAt": "2026-11-26T13:10:00.000Z",
+      "answer": "Moje doświadczenie w projektach AI odpowiada zadaniom opisanym w ogłoszeniu. Znam znaczenie sprawdzania efektów i odpowiedzialności za uzgodniony zakres.",
+      "scope": {
+        "decidedAt": "2026-11-26T13:29:00.000Z",
+        "summary": {
+          "project": "Warsztaty z użycia AI w obsłudze zgłoszeń dla działu operacji.",
+          "own": "Uczestniczyłam w warsztatach i tworzyłam przykładowe prompty dla uczestników.",
+          "effect": "Nie sprawdzaliśmy późniejszego użycia.",
+          "lesson": "Warto umówić się na sprawdzenie po miesiącu."
+        }
+      }
+    },
+    {
+      "id": "seed-pawel-szymanski",
+      "name": "Paweł Szymański",
+      "headline": "Asystent kierownika operacji",
+      "location": "Katowice",
+      "cv": "Paweł Szymański — asystent kierownika operacji\n2022–2026: wsparcie kierownika operacji, harmonogramy, zbieranie pomysłów usprawnień.\nUmiejętności: organizacja pracy, Excel, komunikacja.",
+      "score": 77,
+      "summary": "Doświadczenie w operacjach, średnie dopasowanie.",
+      "submittedAt": "2026-11-20T10:00:00.000Z",
+      "answer": "Interesuje mnie praca przy wdrożeniach AI w operacjach. W poprzedniej firmie wspierałem projekt asystenta do obsługi zgłoszeń.",
+      "scope": {
+        "decidedAt": "2026-11-20T10:25:00.000Z",
+        "summary": {
+          "project": "Asystent do obsługi zgłoszeń w dziale operacji.",
+          "own": "Koordynowałem harmonogram spotkań zespołu i zbierałem pomysły od konsultantów.",
+          "effect": "Decyzję o wdrożeniu podejmował kierownik. Asystent działa, ale nie znam liczb.",
+          "lesson": "Chciałbym mieć większy wpływ na decyzje."
+        }
+      }
+    }
+  ]
+}

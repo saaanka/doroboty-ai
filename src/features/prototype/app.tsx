@@ -17,6 +17,7 @@ import {
 import { EmployerJobs, EmployerJobEditor, CompanyEditor } from "./employer";
 import { SettingsPage, PrivacyPage } from "./settings";
 import { CasePage } from "./case";
+import { ScopeConversation } from "./scope-conversation";
 function AppRoutes() {
   return (
     <Routes>
@@ -82,6 +83,14 @@ function AppRoutes() {
           element={
             <RequireRole role="candidate">
               <ApplicationDetail />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="app/aplikacje/:id/rozmowa"
+          element={
+            <RequireRole role="candidate">
+              <ScopeConversation />
             </RequireRole>
           }
         />

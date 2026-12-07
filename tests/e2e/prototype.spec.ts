@@ -7,6 +7,9 @@ async function choose(page: Page, name: string) {
   await page.goto("/#/auth/sign-in");
   await page.getByRole("button", { name: `Wejdź jako ${name}`, exact: true }).click();
 }
+async function declineConversation(page: Page) {
+  await page.getByRole("button", { name: "Nie, dziękuję", exact: true }).click();
+}
 async function application(page: Page) {
   await choose(page, "Anna Kowalska");
   await page.goto("/#/aplikuj/ai-product-manager");
@@ -17,6 +20,7 @@ async function application(page: Page) {
     );
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+  await declineConversation(page);
 }
 
 for (const [name, filename] of [
@@ -67,6 +71,7 @@ for (const [name, filename] of [
       .fill("Mam doświadczenie w rozwoju produktów i automatyzacji obsługi zgłoszeń.");
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+    await declineConversation(page);
     await page.getByRole("link", { name: "AI Operations Specialist", exact: true }).click();
     await page.getByRole("tab", { name: "CV", exact: true }).click();
     await expect(downloadLink).toHaveAttribute("href", href!);
@@ -133,6 +138,10 @@ test("published job → saved offer/draft → submitted application → employer
   await expect(answer).toHaveValue(draftAnswer);
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Chcesz dopowiedzieć rekruterowi, co było Twoją pracą?" }),
+  ).toBeVisible();
+  await declineConversation(page);
   await expect(page.getByText("Aplikacja została wysłana.", { exact: false })).toBeVisible();
   await page.reload();
   await page.getByRole("link", { name: "Product Designer do automatyzacji", exact: true }).click();
@@ -338,6 +347,7 @@ test("application submission explains short answers and missing approval without
   await expect(page.getByRole("checkbox")).toBeFocused();
   await page.getByRole("checkbox").check();
   await send.click();
+  await declineConversation(page);
   await expect(page.getByText("Aplikacja została wysłana.", { exact: false })).toBeVisible();
 });
 
@@ -422,6 +432,7 @@ for (const width of [1440, 375]) {
     await page.keyboard.press("Space");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Enter");
+    await declineConversation(page);
     await expect(page.getByText("Aplikacja została wysłana.", { exact: false })).toBeVisible();
     expect(
       await page.evaluate(
@@ -885,7 +896,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
       ),
     ).toBe(1);
     await page.clock.fastForward(reducedMotion === "reduce" ? 1 : 1000);
-    await expect(page).toHaveURL(/#\/app\/aplikacje\?wyslano=1$/);
+    await expect(page).toHaveURL(/#\/app\/aplikacje\/[^/]+\/rozmowa$/);
     await expect(page.locator(".confetti-burst")).toHaveCount(0);
     await page.reload();
     await expect(page.locator(".confetti-burst")).toHaveCount(0);
@@ -994,4 +1005,88 @@ test("candidate snapshot supports custom CV and long content at desktop and mobi
   await expect(page.getByRole("tabpanel", { name: "Odpowiedź", exact: true })).toContainText(
     record.answer,
   );
+});
+
+test("optional AI scope conversation reaches the recruiter's grouped list", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await choose(page, "Anna Kowalska");
+  await page.goto("/#/aplikuj/ai-operations-specialist");
+  await page
+    .getByLabel("Dlaczego pasujesz do tej roli?")
+    .fill("Wdrażałam asystenta AI do obsługi zgłoszeń w zespole operacyjnym.");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+  await page.getByRole("button", { name: "Tak, porozmawiajmy", exact: true }).click();
+  const reply = page.getByLabel("Twoja odpowiedź");
+  const send = page.getByRole("button", { name: "Wyślij odpowiedź", exact: true });
+  await expect(reply).toBeFocused();
+  await send.click();
+  await expect(page.getByRole("alert")).toContainText("Napisz krótką odpowiedź");
+  await reply.fill("Asystent AI podpowiadający odpowiedzi w obsłudze zgłoszeń.");
+  await send.click();
+  await reply.fill("Zespół budował integrację, a ja pomagałam przy testach.");
+  await send.click();
+  await expect(page.getByText("Pytanie 2 z 4 · dopytanie")).toBeVisible();
+  await page.getByRole("button", { name: "Nie rozumiem pytania", exact: true }).click();
+  await expect(page.getByText("Chodzi o jedną rzecz", { exact: false })).toBeVisible();
+  await reply.fill("Sama napisałam instrukcję i przepisałam krok kwalifikacji zgłoszeń.");
+  await send.click();
+  await reply.fill("Korzysta z niego 15 konsultantów, co tydzień sprawdzałam użycie.");
+  await send.click();
+  await page.getByRole("button", { name: "Popraw ostatnią odpowiedź", exact: true }).click();
+  await expect(reply).toHaveValue(
+    "Korzysta z niego 15 konsultantów, co tydzień sprawdzałam użycie.",
+  );
+  await send.click();
+  await reply.fill("Za późno włączyliśmy nocną zmianę.");
+  await send.click();
+  await expect(
+    page.getByRole("heading", { name: "Mój zakres: podsumowanie Twojej pracy" }),
+  ).toBeFocused();
+  await page.getByRole("button", { name: "Chcę poprawić", exact: true }).click();
+  await page.getByLabel("Moja część pracy").fill("");
+  await page.getByRole("button", { name: "Zapisz poprawki", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("nie może być pusta");
+  await page
+    .getByLabel("Moja część pracy")
+    .fill("Sama napisałam instrukcję i przepisałam krok kwalifikacji zgłoszeń.");
+  await page.getByRole("button", { name: "Zapisz poprawki", exact: true }).click();
+  await page.getByRole("button", { name: "Zgadza się, wyślij", exact: true }).click();
+  await expect(
+    page.getByText("Wysłano podsumowanie „Mój zakres”.", { exact: false }),
+  ).toBeVisible();
+  await page.reload();
+  await page.getByRole("tab", { name: "Mój zakres", exact: true }).click();
+  await expect(page.getByText("15 konsultantów", { exact: false })).toBeVisible();
+
+  await choose(page, "Karolina Wiśniewska");
+  await page.goto("/#/app/kandydaci");
+  await page.getByRole("button", { name: "Grupy AI", exact: true }).click();
+  await expect(page).toHaveURL(/widok=grupy/);
+  await expect(page.getByRole("button", { name: "Grupy AI" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const invite = page.getByRole("region", { name: /Zaproś na rozmowę/ });
+  const mismatch = page.getByRole("region", { name: /Mało zbieżne z rolą/ });
+  await expect(invite.getByRole("link", { name: "Anna Kowalska", exact: true })).toBeVisible();
+  await expect(invite.getByRole("link", { name: "Joanna Mazur", exact: true })).toBeVisible();
+  await expect(mismatch.getByRole("link", { name: "Ewa Dąbrowska", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: /Dopytaj/ }).getByRole("link", { name: "Piotr Lewandowski" }),
+  ).toBeVisible();
+  await expect(page.locator(".match-score")).toHaveCount(0);
+  const disclosure = invite.locator("details").first().locator("summary");
+  await disclosure.focus();
+  await page.keyboard.press("Enter");
+  await expect(invite.locator("details").first()).toHaveAttribute("open", "");
+  await page.getByRole("button", { name: "Lista jak dziś", exact: true }).click();
+  await expect(page).not.toHaveURL(/widok=grupy/);
+  await page.getByRole("link", { name: "Ewa Dąbrowska", exact: true }).click();
+  await page.getByRole("tab", { name: "Ocena AI", exact: true }).click();
+  await expect(page.getByText("AI nikogo nie odrzuca samo.", { exact: false })).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
 });

@@ -21,6 +21,7 @@ export function ApplicationRecord({
   statusRef,
   children,
   footer,
+  extraSections = [],
 }: {
   application: Pick<
     Application,
@@ -32,6 +33,8 @@ export function ApplicationRecord({
   statusRef?: Ref<HTMLSpanElement>;
   children?: ReactNode;
   footer?: ReactNode;
+  /** Additional record tabs after Answer and CV (e.g. the approved "Mój zakres"). */
+  extraSections?: { value: string; label: string; content: ReactNode }[];
 }) {
   const candidate = audience === "candidate";
   const title = candidate ? application.jobTitle : application.candidateName;
@@ -93,6 +96,7 @@ export function ApplicationRecord({
                 </>
               ),
             },
+            ...extraSections,
           ]}
           footer={footer}
         >

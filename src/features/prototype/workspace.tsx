@@ -16,6 +16,7 @@ import { CvAttachment } from "./cv-attachment";
 import { MatchScore } from "./match-score";
 import { RecruitingApplication } from "./recruiting-application";
 import { CandidateApplication } from "./candidate-application";
+import { CandidateGroups } from "./candidate-groups";
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -31,10 +32,11 @@ export function PersonPicker() {
   const [params] = useSearchParams();
   const next = params.get("next");
   const audience = params.get("audience");
+  const visible = state.people.filter((person) => !person.pickerHidden);
   const people =
     audience === "candidate" || audience === "employer"
-      ? state.people.filter((person) => person.role === audience)
-      : state.people;
+      ? visible.filter((person) => person.role === audience)
+      : visible;
   const safeNext = next && /^\/(?!\/)/.test(next) && !next.startsWith("/auth") ? next : null;
   return (
     <section className="prototype-section max-w-4xl">
@@ -247,12 +249,17 @@ export function ApplyPage() {
   const submittedOnce = useRef(false);
   const [submitted, setSubmitted] = useState(false);
   const [confettiOrigin, setConfettiOrigin] = useState<ConfettiOrigin | null>(null);
+  const createdId = state.applications.find(
+    (x) => x.jobId === job?.id && x.candidateId === person.id,
+  )?.id;
   useEffect(() => {
     if (!submitted) return;
     const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900;
-    const timeout = window.setTimeout(() => navigate("/app/aplikacje?wyslano=1"), delay);
+    // After a successful submit the candidate is offered the optional AI scope conversation.
+    const target = createdId ? `/app/aplikacje/${createdId}/rozmowa` : "/app/aplikacje?wyslano=1";
+    const timeout = window.setTimeout(() => navigate(target), delay);
     return () => window.clearTimeout(timeout);
-  }, [submitted, navigate]);
+  }, [submitted, navigate, createdId]);
   const answerLength = answer.trim().length;
   const answerInvalid = attempted && answerLength < MIN_APPLICATION_ANSWER_LENGTH;
   const consentInvalid = attempted && !consent;
@@ -398,7 +405,9 @@ export function ApplyPage() {
               role="status"
               className={submitted || !message ? "sr-only" : "application-save-status"}
             >
-              {submitted ? "Wysłano aplikację. Otwieramy listę Twoich aplikacji." : message}
+              {submitted
+                ? "Wysłano aplikację. Otwieramy propozycję krótkiej rozmowy o Twojej pracy."
+                : message}
             </p>
             <p className="application-help">
               Prototyp: aplikacja zostaje w tym przeglądarkowym scenariuszu.
@@ -414,7 +423,8 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
   const { state } = usePrototype();
   const person = currentPerson(state)!;
   const [query, setQuery] = useState("");
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const grouped = employer && params.get("widok") === "grupy";
   const applications = state.applications.filter(
     (x) =>
       (employer ? x.companyId === person.companyId : x.candidateId === person.id) &&
@@ -430,37 +440,72 @@ export function ApplicationsPage({ employer = false }: { employer?: boolean }) {
           <CheckCircle2 className="inline size-5" /> Aplikacja została wysłana.
         </Notice>
       )}
+      {employer && (
+        <div className="scope-view-toggle" role="group" aria-label="Widok listy kandydatów">
+          {(
+            [
+              [false, "Lista jak dziś"],
+              [true, "Grupy AI"],
+            ] as const
+          ).map(([value, label]) => (
+            <Button
+              key={label}
+              size="sm"
+              variant={grouped === value ? "default" : "outline"}
+              aria-pressed={grouped === value}
+              onClick={() => {
+                const next = new URLSearchParams(params);
+                if (value) next.set("widok", "grupy");
+                else next.delete("widok");
+                setParams(next);
+              }}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
       <Field label={employer ? "Szukaj kandydata lub oferty" : "Szukaj oferty"}>
         <Input value={query} onChange={(e) => setQuery(e.target.value)} />
       </Field>
-      <div className="mt-6 space-y-4">
-        {applications.length ? (
-          applications.map((a) => (
-            <article className="prototype-panel" key={a.id}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <Link
-                    className="text-xl font-semibold text-[var(--gui-link)]"
-                    to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
-                  >
-                    {employer ? a.candidateName : a.jobTitle}
-                  </Link>
-                  <p className="my-3 text-muted-foreground">
-                    {employer
-                      ? a.jobTitle
-                      : state.companies.find((x) => x.id === a.companyId)?.name}
-                  </p>
-                  <p>{stageLabels[a.stage]}</p>
+      {grouped ? (
+        <div className="mt-6">
+          {applications.length ? (
+            <CandidateGroups applications={applications} />
+          ) : (
+            <Empty>Brak aplikacji spełniających kryteria.</Empty>
+          )}
+        </div>
+      ) : (
+        <div className="mt-6 space-y-4">
+          {applications.length ? (
+            applications.map((a) => (
+              <article className="prototype-panel" key={a.id}>
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    <Link
+                      className="text-xl font-semibold text-[var(--gui-link)]"
+                      to={`${employer ? "/app/kandydaci" : "/app/aplikacje"}/${a.id}`}
+                    >
+                      {employer ? a.candidateName : a.jobTitle}
+                    </Link>
+                    <p className="my-3 text-muted-foreground">
+                      {employer
+                        ? a.jobTitle
+                        : state.companies.find((x) => x.id === a.companyId)?.name}
+                    </p>
+                    <p>{stageLabels[a.stage]}</p>
+                  </div>
+                  <MatchScore score={a.score} />
                 </div>
-                <MatchScore score={a.score} />
-              </div>
-              {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
-            </article>
-          ))
-        ) : (
-          <Empty>Brak aplikacji spełniających kryteria.</Empty>
-        )}
-      </div>
+                {employer && <p className="mt-4 text-muted-foreground">{a.summary}</p>}
+              </article>
+            ))
+          ) : (
+            <Empty>Brak aplikacji spełniających kryteria.</Empty>
+          )}
+        </div>
+      )}
     </>
   );
 }

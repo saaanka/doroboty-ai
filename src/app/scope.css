@@ -1,0 +1,279 @@
+/* Host extension: AI scope conversation ("Mój zakres") and recruiter groups.
+   Composed from existing roles: record-sheet surface, ink contour, paper/white/pink fact,
+   Geist Serif headings and shared Button variants. No new font, color family or card family. */
+
+.scope-page .application-header {
+  max-width: 820px;
+}
+.scope-sheet {
+  max-width: 820px;
+  display: grid;
+  gap: 18px;
+}
+.scope-sheet h2 {
+  font-size: 34px;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+}
+.scope-sheet h2:focus {
+  outline: none;
+}
+.scope-progress {
+  font-size: 13px;
+  color: var(--gui-text-muted);
+}
+.scope-log {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scope-message {
+  max-width: min(620px, 88%);
+  padding: 12px 16px;
+  border: 1px solid var(--pp-ink);
+  border-radius: var(--pp-radius);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.scope-message[data-from="ai"] {
+  justify-self: start;
+  background: var(--pp-paper);
+}
+.scope-message[data-from="candidate"] {
+  justify-self: end;
+  background: var(--pp-fact);
+}
+.scope-reply {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid var(--pp-line);
+  padding-top: 18px;
+}
+.scope-reply textarea {
+  min-height: 110px;
+  margin-top: 6px;
+}
+.scope-summary {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+.scope-summary > div {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--pp-line);
+}
+.scope-summary > div:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.scope-summary dt {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.scope-summary dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.scope-edit .field textarea {
+  margin-top: 6px;
+}
+.scope-footnote {
+  max-width: 820px;
+  margin-top: 18px;
+}
+.scope-simulation-note {
+  border-top: 1px dashed var(--pp-line);
+  padding-top: 12px;
+}
+.scope-offer {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+/* Recruiter view */
+.scope-view-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.scope-groups {
+  display: grid;
+  gap: 36px;
+}
+.scope-group-header {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.scope-group-header h2 {
+  font-size: 34px;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+}
+.scope-group-header p {
+  color: var(--gui-text-muted);
+  font-size: 15px;
+}
+.scope-group-count {
+  color: var(--gui-text-muted);
+}
+.scope-group-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scope-candidate {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--pp-ink);
+  box-shadow: none;
+}
+.scope-group[data-group="invite"] .scope-candidate {
+  border-left-width: 6px;
+}
+.scope-candidate-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px 16px;
+}
+.scope-candidate-head a {
+  overflow-wrap: anywhere;
+}
+.scope-days {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--pp-fact);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.scope-reason {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.scope-details summary {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  border-radius: var(--pp-radius-small);
+}
+.scope-details summary:hover {
+  background: var(--pp-fact);
+}
+.scope-details summary:focus-visible {
+  outline: 2px solid var(--pp-ink);
+  outline-offset: 2px;
+}
+.scope-details[open] summary {
+  margin-bottom: 10px;
+}
+.scope-evidence {
+  display: grid;
+  gap: 8px;
+}
+.scope-evidence h4,
+.scope-subheading {
+  font-family: var(--pp-font);
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+/* Separate the candidate's summary from the evidence above it. */
+.record-reading .scope-subheading,
+.scope-details .scope-subheading {
+  margin: 24px 0 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--pp-line);
+  font-size: 15px;
+}
+.record-reading .scope-simulation-note {
+  margin-top: 24px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.scope-quotes,
+.scope-follow-ups {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.scope-quotes {
+  list-style: none;
+  padding-left: 0;
+}
+.scope-quotes li {
+  padding-left: 12px;
+  border-left: 3px solid var(--pp-action);
+  overflow-wrap: anywhere;
+}
+.scope-follow-ups {
+  list-style: disc;
+}
+.scope-assessment {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-bottom: 14px;
+}
+.scope-group-label {
+  display: inline-flex;
+  padding: 4px 12px;
+  border: 1px solid var(--pp-ink);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.scope-group-label[data-group="invite"] {
+  background: var(--pp-action);
+}
+.scope-group-label[data-group="ask"] {
+  background: var(--pp-paper);
+}
+.scope-group-label[data-group="mismatch"] {
+  background: #fff;
+}
+
+/* Records with the third "Mój zakres" / "Ocena AI" tab: keep all tabs visible at 320px. */
+@media (max-width: 420px) {
+  .record-tabs:has(> :nth-child(3)) {
+    gap: 4px;
+  }
+  .record-tabs:has(> :nth-child(3)) .record-tab {
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 700px) {
+  .scope-sheet h2,
+  .scope-group-header h2 {
+    font-size: 28px;
+  }
+  .scope-message {
+    max-width: 94%;
+    font-size: 14px;
+  }
+  .scope-days {
+    white-space: normal;
+  }
+}

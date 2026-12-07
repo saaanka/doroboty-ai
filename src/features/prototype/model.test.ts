@@ -33,7 +33,60 @@ describe("coherent browser scenario", () => {
     };
     expect(() => transition(s, input, time)).toThrow("Zatwierdź");
     expect(() => transition(submitted(), { ...input, consent: true }, time)).toThrow("już wysłana");
-    expect(s.applications).toHaveLength(1);
+    expect(s.applications).toHaveLength(initialState().applications.length);
+    expect(s.applications.filter((x) => x.candidateId === "candidate-anna")).toHaveLength(0);
+  });
+  it("records the optional AI conversation once, only for the candidate's own application", () => {
+    const s = submitted();
+    const answers = [
+      { id: "own" as const, question: "Która część?", answer: "Wprowadziłam zmianę." },
+    ];
+    const summary = { project: "Projekt", own: "Wprowadziłam zmianę.", effect: "", lesson: "" };
+    const declined = transition(
+      s,
+      { type: "scope_decline", applicationId: "application-anna" },
+      time,
+    );
+    expect(declined.applications.at(-1)?.scope).toEqual({ status: "declined", decidedAt: time });
+    const approved = transition(
+      declined,
+      { type: "scope_approve", applicationId: "application-anna", answers, summary },
+      time,
+    );
+    expect(approved.applications.at(-1)?.scope).toMatchObject({ status: "approved", summary });
+    expect(approved.applications.at(-1)?.answer).toBe(s.applications.at(-1)?.answer);
+    expect(() =>
+      transition(approved, { type: "scope_decline", applicationId: "application-anna" }, time),
+    ).toThrow("już wysłane");
+    expect(() =>
+      transition(
+        as(approved, "candidate-marek"),
+        { type: "scope_decline", applicationId: "application-anna" },
+        time,
+      ),
+    ).toThrow("Nie znaleziono");
+    expect(() =>
+      transition(
+        s,
+        {
+          type: "scope_approve",
+          applicationId: "application-anna",
+          answers,
+          summary: { ...summary, own: " " },
+        },
+        time,
+      ),
+    ).toThrow();
+  });
+  it("seeds hidden synthetic candidates for the employer list and parses old saves", () => {
+    const s = initialState();
+    const seeded = s.applications.filter((x) => x.candidateId.startsWith("seed-"));
+    expect(seeded).toHaveLength(8);
+    expect(new Set(seeded.map((x) => x.jobTitle))).toEqual(new Set(["AI Operations Specialist"]));
+    expect(s.people.filter((p) => p.pickerHidden)).toHaveLength(8);
+    const legacy = structuredClone(s);
+    for (const a of legacy.applications) delete a.scope;
+    expect(() => stateSchema.parse(legacy)).not.toThrow();
   });
   it("preserves approved sources while profile and notes evolve", () => {
     const s = submitted();
