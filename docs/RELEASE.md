@@ -52,7 +52,7 @@ For any future change to the saved data: keep new fields optional, open a save f
 3. **Tell people** where the link was shared: what does not work, whether to export data and when to try again. Never ask for real personal data.
 4. **Fix and record** the cause in docs/tasks/, then publish again.
 
-**Responder:** the project owner, who needs access to the GitHub fork and the Netlify account. **Contact channel:** not decided; set it here before sharing the link.
+**Responder:** the project owner, who has access to the GitHub fork and the Netlify account. **Contact channel:** the owner's e-mail. Give the address in the message that shares the link; do not commit it, because the fork is public. Ask reporters for the screen code, the address and the steps, without personal data.
 
 ## Capacity and cost
 

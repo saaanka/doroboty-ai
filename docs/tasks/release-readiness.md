@@ -30,4 +30,6 @@ Run on a clean clone of `8da706e` with these uncommitted changes applied.
 - Rollback trial against `81682a8`: applications stay, summaries disappear on the first change, and importing the saved copy restores them.
 - FEATURES.md updated: CAN-09, CAN-19, SYS-09, SYS-10 and new SYS-12.
 
-Open: the contact channel in docs/RELEASE.md, 11 findings in development-only dependencies, and a separate review pass before merging.
+The owner later confirmed Netlify access and e-mail as the contact channel.
+
+Open: 11 findings in development-only dependencies, and a separate review pass before merging.
