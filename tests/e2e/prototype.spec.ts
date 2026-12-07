@@ -247,6 +247,66 @@ test("unreadable save stays untouched while the user works in memory", async ({ 
   await page.goto("/#/app/settings");
   await expect(page.getByRole("button", { name: "Pobierz poprzedni zapis" })).toBeVisible();
 });
+test("two open tabs keep each other's changes and their own person", async ({ page, context }) => {
+  await choose(page, "Anna Kowalska");
+  const second = await context.newPage();
+  await second.goto("/#/app/profil");
+  await expect(second.getByLabel("Imię i nazwisko")).toHaveValue("Anna Kowalska");
+  await page.goto("/#/aplikuj/ai-product-manager");
+  await page
+    .getByLabel("Dlaczego pasujesz do tej roli?")
+    .fill("Prowadziłam wdrożenie automatyzacji w zespole produktu.");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Wyślij aplikację", exact: true }).click();
+  await declineConversation(page);
+  await second.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+  await expect(second.getByText("Profil został zapisany.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("link", { name: "AI Product Manager", exact: true })).toBeVisible();
+
+  await choose(second, "Karolina Wiśniewska");
+  await second.goto("/#/app/kandydaci");
+  await expect(second.getByRole("link", { name: "Anna Kowalska", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Moje aplikacje" })).toBeVisible();
+});
+test("a save that becomes unreadable in another tab is not overwritten", async ({
+  page,
+  context,
+}) => {
+  await choose(page, "Anna Kowalska");
+  const second = await context.newPage();
+  await second.goto("/");
+  await second.evaluate((key) => localStorage.setItem(key, '{"version":999}'), STORAGE_KEY);
+  await expect(page.getByRole("status").first()).toContainText("Nie zostanie nadpisany");
+  await page.goto("/#/app/profil");
+  await page.getByRole("button", { name: "Zapisz profil", exact: true }).click();
+  await expect(page.getByText("Profil został zapisany.")).toBeVisible();
+  expect(await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY)).toBe(
+    '{"version":999}',
+  );
+});
+test("a failed screen explains recovery without exposing the error message", async ({ page }) => {
+  const logs: string[] = [];
+  page.on("console", (message) => logs.push(message.text()));
+  await page.goto("/#/metodologia");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.evaluate(() => {
+    String.prototype.localeCompare = () => {
+      throw new TypeError("private text");
+    };
+    location.hash = "#/oferty";
+  });
+  await expect(page.getByRole("heading", { name: "Coś poszło nie tak" })).toBeVisible();
+  await expect(page.getByText("Kod do zgłoszenia: TypeError", { exact: false })).toBeVisible();
+  expect(logs.join("\n")).toContain("Screen failed: TypeError");
+  expect(logs.join("\n")).not.toContain("private text");
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations.filter((v) => ["serious", "critical"].includes(v.impact!))).toEqual([]);
+  await page.getByRole("button", { name: "Wróć na stronę główną", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /Praca dla ludzi/ })).toBeVisible();
+});
 test("storage denial keeps the app usable and offers export", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(Storage.prototype, "setItem", {
@@ -1021,6 +1081,7 @@ test("optional AI scope conversation reaches the recruiter's grouped list", asyn
   const reply = page.getByLabel("Twoja odpowiedź");
   const send = page.getByRole("button", { name: "Wyślij odpowiedź", exact: true });
   await expect(reply).toBeFocused();
+  await expect(reply).toHaveAccessibleDescription(/Nie podawaj nazwisk, danych klientów/);
   await send.click();
   await expect(page.getByRole("alert")).toContainText("Napisz krótką odpowiedź");
   await reply.fill("Asystent AI podpowiadający odpowiedzi w obsłudze zgłoszeń.");

@@ -7,7 +7,7 @@ import { BackLink } from "@/components/back-link";
 import { ResponsivePanel } from "@/components/responsive-panel";
 import { SalaryFact } from "@/features/jobs/salary-fact";
 import { functionLabels } from "@/features/jobs/presentation";
-import peopleArt from "../../../docs/design-system/agent-kit/assets/people.png";
+import peopleArt from "@/app/images/people.webp";
 import { CompanyLogo } from "@/features/jobs/company-logo";
 import { JobCard } from "@/features/jobs/job-card";
 import { JobFiltersForm } from "@/features/jobs/job-filters";
@@ -169,6 +169,8 @@ export function JobsPage() {
             <img
               className="pp-people-art"
               src={peopleArt}
+              width={980}
+              height={653}
               alt="Dwie osoby pracujące razem z laptopem"
             />
           </div>

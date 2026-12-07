@@ -7,6 +7,7 @@ import {
   saveState,
   serializeState,
   STORAGE_KEY,
+  withSavedChanges,
 } from "./storage";
 function memory(raw: string | null = null) {
   const values = new Map(raw === null ? [] : [[STORAGE_KEY, raw]]);
@@ -55,6 +56,17 @@ describe("browser persistence and recovery", () => {
     };
     expect(() => saveState(storage, initialState())).toThrow("Wyeksportuj");
     expect(storage.getItem()).toBe(old);
+  });
+  it("adopts another tab's save but keeps this tab's active person", () => {
+    const current = { ...initialState(), activePersonId: "candidate-anna" };
+    const saved = { ...initialState(), activePersonId: "candidate-marek" };
+    saved.saved = [{ candidateId: "candidate-marek", jobId: saved.jobs[0].id }];
+    const next = withSavedChanges(current, serializeState(saved));
+    expect(next.saved).toEqual(saved.saved);
+    expect(next.activePersonId).toBe("candidate-anna");
+    const gone = { ...current, activePersonId: "missing-person" };
+    expect(withSavedChanges(gone, serializeState(saved)).activePersonId).toBe("candidate-marek");
+    expect(() => withSavedChanges(current, '{"version":999}')).toThrow();
   });
   it("rejects invalid references and oversized files", () => {
     const s = initialState();

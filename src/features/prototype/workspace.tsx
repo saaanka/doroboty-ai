@@ -410,7 +410,8 @@ export function ApplyPage() {
                 : message}
             </p>
             <p className="application-help">
-              Prototyp: aplikacja zostaje w tym przeglądarkowym scenariuszu.
+              Prototyp: aplikacja zostaje tylko w tej przeglądarce. Nie wpisuj prawdziwych danych
+              osobowych ani poufnych informacji.
             </p>
           </div>
         </form>

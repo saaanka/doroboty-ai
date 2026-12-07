@@ -47,6 +47,16 @@ export function readState(storage: StoragePort | null) {
     };
   }
 }
+/**
+ * Adopts changes saved by other tabs. The active person stays per tab, so switching person
+ * in one tab does not replace the workspace open in another.
+ */
+export function withSavedChanges(current: State, raw: string): State {
+  const saved = parseState(raw);
+  return saved.people.some((x) => x.id === current.activePersonId)
+    ? { ...saved, activePersonId: current.activePersonId }
+    : saved;
+}
 export function saveState(storage: StoragePort | null, state: State) {
   if (!storage)
     throw new Error(

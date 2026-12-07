@@ -201,10 +201,16 @@ export function ScopeConversation() {
                 maxLength={2000}
                 value={draft}
                 aria-invalid={error ? true : undefined}
-                aria-describedby={error ? "scope-reply-error" : undefined}
+                aria-describedby={
+                  error ? "scope-reply-error scope-reply-privacy" : "scope-reply-privacy"
+                }
                 onChange={(e) => setDraft(e.target.value)}
               />
             </label>
+            <p id="scope-reply-privacy" className="record-caption">
+              Nie podawaj nazwisk, danych klientów ani poufnych informacji. To prototyp:
+              zatwierdzone odpowiedzi zostają tylko w tej przeglądarce, do resetu w ustawieniach.
+            </p>
             {error && (
               <p id="scope-reply-error" role="alert" className="error-message">
                 {error}
