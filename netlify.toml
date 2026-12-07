@@ -1,4 +1,8 @@
-# Static site; no environment variables or secrets. Node version comes from .nvmrc.
+# Static site without secrets. Node version comes from .nvmrc.
 [build]
   command = "npm run build"
   publish = "dist"
+
+# Public, write-only PostHog project key (EU). Previews and local runs send no analytics.
+[context.production.environment]
+  VITE_POSTHOG_KEY = "phc_tjKQrpNWS7oEbAvBhxrWXqjT3Mc6Na8SfhGf4jRyKTpv"

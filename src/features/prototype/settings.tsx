@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { analyticsEnabled } from "@/lib/analytics";
 import { usePrototype } from "./store";
 import { serializeState, MAX_IMPORT_BYTES } from "./storage";
 import { PageTitle } from "./shell";
@@ -128,6 +129,14 @@ export function PrivacyPage() {
           ich do bazy, dostawcy AI ani systemu analitycznego. Plik eksportu zawiera cały lokalny
           scenariusz, w tym notatki.
         </p>
+        {analyticsEnabled && (
+          <p>
+            Ta strona korzysta z narzędzia PostHog z serwerami w Unii Europejskiej. Zapisuje ono
+            wejście na stronę, podstawowe dane o przeglądarce i urządzeniu oraz kliknięcia na
+            stronie głównej, w metodologii i na tej stronie. Nie używa plików cookie, nie nagrywa
+            ekranu i nie zapisuje tego, co wpisujesz.
+          </p>
+        )}
         <p>
           Możesz usunąć zmiany przyciskiem „Resetuj scenariusz” w ustawieniach lub wyczyścić dane
           witryny w przeglądarce. Hosting może prowadzić własne logi dostępu.

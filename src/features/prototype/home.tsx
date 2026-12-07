@@ -112,7 +112,8 @@ export default function HomePage() {
               Wszystkie oferty <ArrowRight className="size-4" />
             </Link>
           </div>
-          <div className="mt-8 pp-job-list">
+          {/* Offers created in the scenario contain entered text, so analytics skips this list. */}
+          <div className="mt-8 pp-job-list ph-no-capture">
             {latestJobs.map((job) => (
               <JobCard key={job.id} job={job} />
             ))}

@@ -8,7 +8,7 @@ Netlify steps follow its documentation as read on 2026-12-07: [deploys and rollb
 
 1. Choose one commit on the production branch and write down its SHA. The working tree must be clean.
 2. With Node 24, run `npm ci` and `./scripts/verify`. Stop if a check fails, unless the failure is explained in writing.
-3. First release only: in Netlify, import the GitHub repository. `netlify.toml` sets the build command (`npm run build`) and the output (`dist`); `.nvmrc` sets Node. Add no environment variables. Choose the production branch under Project configuration > Developer settings > Continuous deployment > Branches and deploy contexts.
+3. First release only: in Netlify, import the GitHub repository. `netlify.toml` sets the build command (`npm run build`) and the output (`dist`); `.nvmrc` sets Node. Add no environment variables in Netlify; the public PostHog key is in `netlify.toml` for the production context only. Choose the production branch under Project configuration > Developer settings > Continuous deployment > Branches and deploy contexts.
 4. Push the chosen commit to the production branch. Netlify builds and publishes it.
 5. Write down the SHA, the deploy address and the time, then run the check below before sharing the link.
 
@@ -23,7 +23,8 @@ Use a private window and the prepared people only.
 3. Reload. The application and the summary are still there.
 4. Switch to Karolina, open Kandydaci > Grupy AI and find Anna. Change her stage and reload; the stage stays.
 5. Open Anna's CV (PDF).
-6. Open the browser console. There are no errors and no requests to other domains.
+6. Open the browser console. There are no errors, and the only requests to another domain go to `eu.i.posthog.com`.
+7. Open the home page, click "Zobacz oferty" and find a Pageview and an Autocapture event in PostHog under Activity.
 
 **Roll back** if the page does not open, if step 2, 3 or 4 fails, or if a screen shows "Coś poszło nie tak" twice in a row. Other defects can wait for the next release.
 
@@ -56,4 +57,4 @@ For any future change to the saved data: keep new fields optional, open a save f
 
 ## Capacity and cost
 
-The Free plan includes 300 credits a month with a hard limit. A production deploy costs 15 credits, 1 GB of transfer costs 20, and 10,000 requests cost 2. A first visit downloads about 0.4 MB, so 50 people opening the site 10 times without a cache use about 0.2 GB, or 4 credits. Deploys are the main cost: 20 in a month would use everything. Check on a deploy preview and group changes. Review the balance after each release.
+The Free plan includes 300 credits a month with a hard limit. A production deploy costs 15 credits, 1 GB of transfer costs 20, and 10,000 requests cost 2. A first visit downloads about 0.5 MB, so 50 people opening the site 10 times without a cache use about 0.3 GB, or 6 credits. Deploys are the main cost: 20 in a month would use everything. Check on a deploy preview and group changes. Review the balance after each release.
